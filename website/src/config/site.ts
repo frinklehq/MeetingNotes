@@ -7,8 +7,8 @@ export const site = {
     "A one-time purchase meeting notes app for Mac, Windows and Android. Records your calls without a bot, transcribes on your device and writes notes with Claude, Codex or a fully local model.",
   // The site's own domain (production).
   domain: "meetingnotes.frinkle.se",
-  githubUrl: "https://github.com/horken7/MeetingNotes",
-  releasesUrl: "https://github.com/horken7/MeetingNotes/releases/latest",
+  githubUrl: "https://github.com/frinklehq/MeetingNotes",
+  releasesUrl: "https://github.com/frinklehq/MeetingNotes/releases/latest",
   // Where buyers get help.
   supportEmail: "hello@frinkle.se",
   // Seller shown on the legal pages.
