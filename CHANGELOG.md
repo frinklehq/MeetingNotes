@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.1](https://github.com/frinklehq/MeetingNotes/compare/v1.1.0...v1.1.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* **website:** add PNG, Apple and ICO icons alongside the SVG ([#40](https://github.com/frinklehq/MeetingNotes/issues/40)) ([c826da0](https://github.com/frinklehq/MeetingNotes/commit/c826da0bb1945eda123111847dc1612e0b86fdd3))
+* **website:** serve favicon.ico as a static public file ([#41](https://github.com/frinklehq/MeetingNotes/issues/41)) ([c391cad](https://github.com/frinklehq/MeetingNotes/commit/c391cad92107f94ee5288ea6faa204b78581b461))
+
 ## [1.1.0](https://github.com/frinklehq/MeetingNotes/compare/v1.0.1...v1.1.0) (2026-11-13)
 
 
