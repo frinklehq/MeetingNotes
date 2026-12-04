@@ -10,9 +10,9 @@ action items, open questions and key points.
 
 - **Mac and Windows, for video calls.** Records your microphone and the call audio as two tracks, transcribes them on
   your computer, and writes the notes with [Claude Code](https://claude.com/claude-code),
-  [Codex (OpenAI)](https://developers.openai.com/codex/cli/) or a local model with [Ollama](https://ollama.com). The Mac
-  app also has a built-in model (Google's Gemma 3 4B in [llama.cpp](https://github.com/ggml-org/llama.cpp)) that writes
-  the notes right after install, on the Mac, with no account or setup.
+  [Codex (OpenAI)](https://developers.openai.com/codex/cli/) or a local model with [Ollama](https://ollama.com). Both
+  apps also have a built-in model (Google's Gemma 3 4B in [llama.cpp](https://github.com/ggml-org/llama.cpp)) that writes
+  the notes right after install, on the computer, with no account or setup.
 - **Android and iPhone, for in-person meetings.** Records with the phone's microphone and makes the transcript and the
   notes on the phone, offline, with Whisper and Google's Gemma 3 running in [llama.cpp](https://github.com/ggml-org/llama.cpp).
 - **Ask Claude about your meetings.** A read-only [MCP](https://modelcontextprotocol.io) server lets Claude Desktop,
@@ -61,17 +61,17 @@ and the [iPhone app](ios/README.md) use the same folder layout, on the phone.
 |---|---|---|
 | Mac | [MeetingNotes.dmg](https://drive.google.com/file/d/1-FQzOC9lc7zP0iSmVUwCQ9DwP-oJm7Ku/view?usp=sharing) (about 4 GB, on Google Drive) | macOS 15 (Sequoia) or newer, Apple silicon or Intel, 8 GB of memory, about 4 GB of disk |
 | Windows | [MeetingNotes-Setup.zip](https://drive.google.com/file/d/1EU8sMa9FQU9WQxFmeQGM_VDFuMABvnr7/view?usp=sharing) (Setup.exe + Setup-1.bin, about 4.2 GB, on Google Drive) | Windows 10 (1809) or 11, x64 (Windows on Arm runs it emulated), 8 GB of memory, about 5 GB of disk |
-| Android | [MeetingNotes.apk](https://github.com/horken7/MeetingNotes/releases/latest/download/MeetingNotes.apk) | Android 10 or newer, 64-bit Arm (most phones from 2019 on), 4 GB of memory |
+| Android | [MeetingNotes.apk](https://github.com/frinklehq/MeetingNotes/releases/latest/download/MeetingNotes.apk) | Android 10 or newer, 64-bit Arm (most phones from 2019 on), 4 GB of memory |
 | iPhone | Build from source with Xcode ([below](#iphone)); not on the App Store yet | iOS 26 or newer |
 
-The files are on the [latest GitHub Release](https://github.com/horken7/MeetingNotes/releases/latest). The models are
+The Android APK is on the [latest GitHub Release](https://github.com/frinklehq/MeetingNotes/releases/latest). The models are
 inside each download, so nothing more is downloaded at first run: the APK (about 1.4 GB) has the speech and notes
 models, and the Mac DMG (about 4 GB) and the Windows installer (about 4.2 GB) also have the built-in notes model. Those
 two are over GitHub's 2 GB limit for a release file, so they're in the
 **[Meeting Notes downloads folder on Google Drive](https://drive.google.com/drive/folders/1eXQiyDCUPwSavgwuqvYG3LUZNnXXIWfh)** (Google warns that it can't scan files this big for viruses:
 click **Download anyway**); each Mac build is
 also kept for 30 days as the `MeetingNotes-dmg` artifact of the
-[Mac app workflow](https://github.com/horken7/MeetingNotes/actions/workflows/release-mac.yml).
+[Mac app workflow](https://github.com/frinklehq/MeetingNotes/actions/workflows/release-mac.yml).
 
 **Buy:** the ready-made apps, with updates and setup help by email, are sold at
 [meetingnotes.frinkle.se](https://meetingnotes.frinkle.se) by Frinkle AB (Sweden): €29 per platform, or Mac, Windows and
@@ -105,7 +105,7 @@ assistant helps install and sign in to them. See [windows/README.md](windows/REA
 
 ### Android
 
-On the phone, open the [latest release](https://github.com/horken7/MeetingNotes/releases/latest) in the browser and tap
+On the phone, open the [latest release](https://github.com/frinklehq/MeetingNotes/releases/latest) in the browser and tap
 **MeetingNotes.apk** (1.4 GB, so use Wi-Fi). Open the downloaded file; Android asks whether to let the browser (or Files)
 **install unknown apps**: tap **Settings**, turn on **Allow from this source**, go back and tap **Install**. If Google Play
 Protect warns that it doesn't know the app, choose **Install anyway**. Updates install the same way and keep your
@@ -150,7 +150,7 @@ Needs macOS 15, the Xcode command line tools (`xcode-select --install`), [Homebr
 disk for the speech model (4.5 GB with the built-in notes model).
 
 ```bash
-git clone https://github.com/horken7/MeetingNotes.git
+git clone https://github.com/frinklehq/MeetingNotes.git
 cd MeetingNotes
 bash install.sh                       # the built-in model (Gemma 3 4B) by default
 # or: bash install.sh --provider claude
@@ -438,8 +438,10 @@ bash packaging/make-dmg.sh "build/Meeting Notes.app" build/MeetingNotes.dmg
 There is one version for the whole repository, in [`version.txt`](version.txt), with the history in
 [`CHANGELOG.md`](CHANGELOG.md). Pull request titles follow [Conventional Commits](https://www.conventionalcommits.org)
 (checked by `pr-title.yml`), and [release-please](https://github.com/googleapis/release-please) works out the next
-version from them: merging its release pull request tags `vX.Y.Z`, creates the GitHub Release, and builds and attaches
-the Mac DMG, the Windows installer and the Android APK. Details in [CONTRIBUTING.md](CONTRIBUTING.md).
+version from them: merging its release pull request tags `vX.Y.Z`, creates the GitHub Release, and builds the Mac DMG,
+the Windows installer and the Android APK. The APK is attached to the release; the DMG and the Windows installer are over
+GitHub's 2 GB limit for a release file, so they're kept as workflow artifacts and uploaded to Google Drive by hand (the
+links are in `website/src/config/site.ts` and in this README). Details in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

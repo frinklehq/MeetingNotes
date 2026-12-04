@@ -9,9 +9,12 @@ MCP server work the same way.
 The installer has everything inside: the app, whisper.cpp with the speech models, and llama.cpp with the built-in notes
 model, so nothing is downloaded at first run and notes work without an account. That makes it about 4.2 GB, which is
 more than one Setup.exe can hold, so it comes as two files: **MeetingNotes-Setup.exe** (small) and
-**MeetingNotes-Setup-1.bin** (the data). It is also over GitHub's 2 GB limit for a release file, so the
-[latest release](https://github.com/horken7/MeetingNotes/releases/latest) links to where it's hosted (the CI artifact
-`MeetingNotes-Setup` is a zip with both files).
+**MeetingNotes-Setup-1.bin** (the data). It is also over GitHub's 2 GB limit for a release file, so it's on Google Drive:
+[MeetingNotes-Setup.zip](https://drive.google.com/file/d/1EU8sMa9FQU9WQxFmeQGM_VDFuMABvnr7/view?usp=sharing) (both files),
+or the two files separately in the
+[Meeting Notes downloads folder](https://drive.google.com/drive/folders/1eXQiyDCUPwSavgwuqvYG3LUZNnXXIWfh) (Google warns
+that it can't scan files this big for viruses: click **Download anyway**). The CI artifact `MeetingNotes-Setup` is the
+same zip.
 
 1. Download both files (or the zip, and extract it) into the same folder.
 2. Run **MeetingNotes-Setup.exe**. The installer isn't signed yet, so Windows SmartScreen says "Windows protected your
