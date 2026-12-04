@@ -23,7 +23,7 @@ From **Google Play** (once it's published), install it like any app; the models 
 
 Without the Play Store:
 
-1. **On the phone**, open the [latest release](https://github.com/horken7/MeetingNotes/releases/latest) in the browser
+1. **On the phone**, open the [latest release](https://github.com/frinklehq/MeetingNotes/releases/latest) in the browser
    (for example Chrome) and tap **MeetingNotes.apk** to download it (1.4 GB, so use Wi-Fi).
 2. Open the downloaded file (tap the notification, or find it in the **Files** app under Downloads).
 3. Android asks whether to allow your browser (or Files) to **install unknown apps**. Tap **Settings**, turn on

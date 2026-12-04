@@ -32,8 +32,8 @@ AppVersion={#AppVersion}
 AppVerName=Meeting Notes {#AppVersion}
 VersionInfoVersion={#NumericVersion}
 AppPublisher=Meeting Notes
-AppPublisherURL=https://github.com/horken7/MeetingNotes
-AppSupportURL=https://github.com/horken7/MeetingNotes/issues
+AppPublisherURL=https://github.com/frinklehq/MeetingNotes
+AppSupportURL=https://github.com/frinklehq/MeetingNotes/issues
 ; {autopf} is %LOCALAPPDATA%\Programs for a per-user install and Program Files for all users.
 DefaultDirName={autopf}\MeetingNotes
 ; The folder page is shown on the first install only; updates use the previous folder.

@@ -7,12 +7,12 @@
   "long_description": "Lets Claude look up your meetings from the Meeting Notes Mac app. It reads meta.json, notes.md and transcript.md in your meetings folder (the one set in the app's Settings), never audio files, and can't change or delete anything.",
   "author": {
     "name": "Meeting Notes",
-    "url": "https://github.com/horken7/MeetingNotes"
+    "url": "https://github.com/frinklehq/MeetingNotes"
   },
-  "homepage": "https://github.com/horken7/MeetingNotes",
+  "homepage": "https://github.com/frinklehq/MeetingNotes",
   "repository": {
     "type": "git",
-    "url": "https://github.com/horken7/MeetingNotes"
+    "url": "https://github.com/frinklehq/MeetingNotes"
   },
   "license": "MIT",
   "icon": "icon.png",

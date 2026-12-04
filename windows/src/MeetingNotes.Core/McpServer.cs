@@ -453,9 +453,9 @@ public static class McpSetup
             ["version"] = "1.0.0",
             ["description"] = "Read-only access to the meetings recorded by the Meeting Notes app: list, search and read notes and transcripts.",
             ["long_description"] = "Lets Claude look up your meetings from the Meeting Notes app. It reads meta.json, notes.md and transcript.md in your meetings folder (the one set in the app's Settings), never audio files, and can't change or delete anything.",
-            ["author"] = new JsonObject { ["name"] = "Meeting Notes", ["url"] = "https://github.com/horken7/MeetingNotes" },
-            ["homepage"] = "https://github.com/horken7/MeetingNotes",
-            ["repository"] = new JsonObject { ["type"] = "git", ["url"] = "https://github.com/horken7/MeetingNotes" },
+            ["author"] = new JsonObject { ["name"] = "Meeting Notes", ["url"] = "https://github.com/frinklehq/MeetingNotes" },
+            ["homepage"] = "https://github.com/frinklehq/MeetingNotes",
+            ["repository"] = new JsonObject { ["type"] = "git", ["url"] = "https://github.com/frinklehq/MeetingNotes" },
             ["license"] = "MIT",
             ["server"] = new JsonObject
             {

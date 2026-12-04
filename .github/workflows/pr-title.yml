@@ -5,8 +5,9 @@ name: PR title
 # See CONTRIBUTING.md.
 
 on:
-  # pull_request_target so it also runs for pull requests from forks; nothing from the pull request is checked out.
-  pull_request_target:
+  # pull_request, not pull_request_target: GitHub blocks pull_request_target on public repositories by default
+  # (from December 2026). The check only reads the title with a read-only token, so this also works for forks.
+  pull_request:
     types: [opened, edited, reopened, synchronize]
 
 permissions:

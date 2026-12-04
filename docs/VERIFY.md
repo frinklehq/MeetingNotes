@@ -1,30 +1,35 @@
-# Meeting Notes: verification brief for Claude Code
+# Meeting Notes: manual verification checklist (Mac)
 
-You are verifying a macOS app that has been written but **never compiled or run**. Your job: build it, fix any errors, test every feature end to end, and report what works. Fix bugs with minimal, targeted edits in `src/`; don't restyle or refactor. Rebuild with `bash install.sh` after changes.
+The end-to-end checks for the Mac app that the unit tests (`bash tests/run.sh`) can't do: permissions, real recording, languages, call detection and robustness. Use it before a release or after changes to recording, detection or the notes providers, by hand or as a brief for Claude Code. Fix bugs with minimal, targeted edits in `src/`; don't restyle or refactor. Rebuild with `bash install.sh` after changes.
 
 ## What the app does
 
 A native SwiftUI menu bar + window app ("Meeting Notes", bundle id `se.frinkle.meetingnotes`) that:
 
-1. Records a video call as two audio tracks: the microphone (`me.caf`) and system audio (`others.caf`), the mic via **AVAudioEngine** and system audio via a **Core Audio process tap** (`CATapDescription` + `AudioHardwareCreateProcessTap` in a private aggregate device, macOS 14.4+, excluding the app's own sound). No BlackHole, virtual driver or Screen Recording permission.
-2. **Auto-detects calls**: polls Core Audio process objects every 2 s (`kAudioHardwarePropertyProcessObjectList` / `kAudioProcessPropertyIsRunningInput`, macOS 14.4+) to see which app has the mic open. After 4 s it shows a floating "Meeting detected" panel (Start notes / Not now / Never for this app), or starts automatically if that setting is on. Auto-stops 15 s after the triggering app releases the mic.
+1. Records a video call as two audio tracks: the microphone (`me.caf`) and system audio (`others.caf`), the mic via **AVAudioEngine** and system audio via a **Core Audio process tap** (`CATapDescription` + `AudioHardwareCreateProcessTap` in a private aggregate device, excluding the app's own sound). No BlackHole, virtual driver or Screen Recording permission.
+2. **Auto-detects calls**: polls Core Audio process objects every 2 s (`kAudioHardwarePropertyProcessObjectList` / `kAudioProcessPropertyIsRunningInput`) to see which app has the mic open. After 4 s it shows a floating "Meeting detected" panel (Start notes / Not now / Never for this app), or starts automatically if that setting is on. Auto-stops 5 s after the triggering app goes quiet (mic released and no sound playing; at most 60 s while it still plays sound).
 3. On stop: converts tracks to 16 kHz WAV with `afconvert`, transcribes each locally with **whisper.cpp** (`whisper-cli`, model `~/.meetnotes/ggml-large-v3-turbo.bin`, optional Silero VAD `~/.meetnotes/ggml-silero-v5.1.2.bin`), merges them into a timestamped transcript labelled with the user's name vs "Others" (using each track's start offset).
-4. Writes notes by piping the transcript to **Claude Code**: `claude -p "<prompt>"` with `ANTHROPIC_API_KEY` removed from the environment so it uses the Claude subscription, not API billing.
+4. Writes notes with the selected provider: the **built-in model** (the default: Gemma 3 4B run by the bundled `llama-completion`, see `src/BuiltIn.swift`), **Claude Code** (`claude -p` with `ANTHROPIC_API_KEY` removed from the environment so it uses the Claude subscription, not API billing), **Codex** (`codex exec`) or **Ollama** (`/api/chat`). The audio is deleted once the transcript is ready unless Keep audio recordings is on.
 5. Window: sidebar list of meetings, detail view with Notes / Transcript tabs, rename, copy, regenerate, redo, show in Finder, trash, status/progress and retry on failure. Settings sheet: name, language (auto/sv/da/en), auto-detect, auto-start, auto-stop, open at login (SMAppService), output folder, keep audio, ignored apps, dependency checks, links to privacy panes.
 
-Output per meeting: `<repo>/Meetings/<yyyy-MM-dd HHmm> <title>/` (changeable in Settings) containing `meta.json` (title, created, status, error, app, lang, offsets, duration), `me.wav`, `others.wav`, `*.json` (whisper output), `transcript.md`, `notes.md`.
+Output per meeting: `~/Documents/Meetings/<yyyy-MM-dd HHmm> <title>/` (changeable in Settings) containing `meta.json` (title, created, status, error, app, lang, offsets, duration), `transcript.md`, `notes.md`, and `me.wav` / `others.wav` only when Keep audio recordings is on.
 
 ## Files
 
 | File | Responsibility |
 |---|---|
-| `install.sh` | Checks deps, installs whisper-cpp (brew) and Claude Code if missing, downloads models, compiles with `swiftc -parse-as-library -swift-version 5 -target <arch>-apple-macos15.0`, builds the .app bundle + Info.plist + icon, ad-hoc codesigns, installs to /Applications, resets TCC entries, opens the app |
+| `install.sh` | Checks deps, installs whisper-cpp (brew) and llama.cpp or the selected notes CLI if missing, downloads models (Whisper, Silero VAD and, for the built-in model, Gemma 3 4B), compiles with `swiftc -parse-as-library -swift-version 5 -target <arch>-apple-macos15.0`, builds the .app bundle + Info.plist + icon, ad-hoc codesigns, installs to /Applications, resets TCC entries, opens the app |
 | `makeicon.swift` | Renders the app icon PNG (cosmetic; failure is ignored) |
 | `src/App.swift` | `@main` app, `Window` + `MenuBarExtra` scenes, AppDelegate (keeps running when window closes; finishes recording safely on quit) |
 | `src/Model.swift` | Settings keys/defaults, `Meta`/`Meeting`, `Store` (folder I/O), `AppModel` (start/stop, retry, rename, trash, detection tick loop) |
 | `src/Recorder.swift` | AVAudioEngine mic + Core Audio process tap, writes `.caf` per track, returns track start offsets |
 | `src/MicMonitor.swift` | Which processes are using the mic, helper-process grouping, system-process filtering |
-| `src/Pipeline.swift` | Tool discovery (GUI apps lack shell PATH), process runner, afconvert, whisper, transcript merge, Claude summary |
+| `src/Pipeline.swift` | Tool discovery (GUI apps lack shell PATH), process runner, afconvert, whisper, transcript merge, notes via the built-in model, Claude, Codex or Ollama |
+| `src/BuiltIn.swift` | The built-in notes model (Gemma 3 4B with `llama-completion`), prompts and chunking shared with `ios/MeetingCore` |
+| `src/CallInfo.swift` | Meeting name from the browser's call tab |
+| `src/MicRecorder.swift` | Microphone-only capture when call audio isn't available |
+| `src/Setup.swift`, `src/SetupView.swift` | First-run setup window: permissions, downloads, installing and signing in to the notes providers |
+| `mcp/main.swift` | Read-only MCP server |
 | `src/Views.swift` | All SwiftUI views, Markdown renderer, settings, floating prompt panel |
 
 ## Verification steps
@@ -37,8 +42,8 @@ Output per meeting: `<repo>/Meetings/<yyyy-MM-dd HHmm> <title>/` (changeable in 
 ### 2. Dependencies
 - `whisper-cli --help` works; check whether it supports `--vad` and `-vm` (the pipeline falls back without VAD if that run fails, verify the fallback works).
 - Model files exist in `~/.meetnotes/` with sensible sizes (~1.6 GB for the main model).
-- `env -u ANTHROPIC_API_KEY claude -p "say OK"` works (logged in via subscription).
-- In the app's Settings, all three dependency checks are green.
+- With Claude as the provider: `env -u ANTHROPIC_API_KEY claude -p "say OK"` works (logged in via subscription).
+- In the app's Settings > Setup, the checks for the selected provider are green.
 
 ### 3. Permissions
 - On first launch the app should request Microphone; the first recording should request System Audio Recording (listed under Screen & System Audio Recording > System Audio Recording Only). Confirm both prompts appear, that Screen Recording is never requested, and that `others.caf` has sound after granting.
@@ -54,23 +59,23 @@ Output per meeting: `<repo>/Meetings/<yyyy-MM-dd HHmm> <title>/` (changeable in 
 
 ### 5. Notes
 - `notes.md` is created with Summary / Decisions / Action items / Open questions / Key points, in the meeting's language, with no en or em dashes.
-- Confirm Claude ran on the subscription (no API key used).
+- With Claude: confirm it ran on the subscription (no API key used).
 - Break it deliberately (e.g. temporarily point `claudePath` default at a non-existent file: `defaults write se.frinkle.meetingnotes claudePath /nope`) and confirm a "failed" status with a useful error and a working Retry. Restore with `defaults delete se.frinkle.meetingnotes claudePath` and rerun `install.sh` or retry.
-- "Regenerate notes" reuses the transcript; "Redo transcript and notes" re-runs whisper. Note: after the first run the `.caf` files are deleted and only `.wav` remains; verify redo works from the `.wav` files.
+- "Regenerate notes" reuses the transcript; "Redo transcript and notes" re-runs whisper. Note: after the first run the `.caf` files are deleted and the `.wav` files are kept only with Keep audio recordings on; verify redo works from the `.wav` files, and is unavailable without them.
 
 ### 6. Auto-detection
-- With the app idle, join a real or test call in Zoom, Teams, Google Meet (Chrome and Safari), and FaceTime if available. The prompt should appear within ~6 s, naming the right app (Chrome helper processes should show as "Google Chrome").
+- With the app idle, join a real or test call in Zoom, Teams, Google Meet (Chrome and Safari), and FaceTime if available. The prompt should appear within ~6 s (4 s after the mic opens, polled every 2 s), naming the right app (Chrome helper processes should show as "Google Chrome").
 - Check it does NOT trigger for: Siri/dictation, the app itself, apps on the ignored list.
 - "Not now" should suppress the prompt until that app releases and reopens the mic.
 - "Never for X" adds to the ignored list (visible and removable in Settings).
 - Auto-start setting: recording starts without a prompt.
-- Auto-stop: leave the call; recording should stop ~15 s later and processing should begin. Verify it doesn't stop early during a call if the app briefly toggles the mic (e.g. mute in Zoom/Teams: check whether muting makes `IsRunningInput` go false; if it does, auto-stop will end the recording on a long mute, so fix accordingly, e.g. longer grace period or also checking system audio activity).
+- Auto-stop: leave the call; recording should stop ~5 s later and processing should begin. Verify it doesn't stop early during a call when the app closes the mic on mute (Zoom/Teams): sound still playing from the call app keeps the recording going, for up to 60 s.
 - Manual stop while still in the call should not immediately re-prompt.
 
 ### 7. Robustness
 - Quit the app during a recording: audio is saved, meeting shows "failed" with Retry, and Retry produces notes.
 - Quit during transcription: on relaunch the meeting is marked interrupted with Retry.
-- Long meeting (30+ min): memory stays reasonable, transcription time is acceptable, Claude handles the transcript length.
+- Long meeting (30+ min): memory stays reasonable, transcription time is acceptable, the notes provider handles the transcript length (the built-in model and Ollama summarize long meetings in parts).
 - Window closed: app keeps running in the menu bar; reopen from the menu.
 - Open at login toggle works.
 - Change output folder in Settings: list reloads from the new folder.
@@ -100,3 +105,11 @@ A short list: what passed, what you fixed (file + one line each), and anything s
 - Regenerate notes for a synthetic Swedish and a Danish meeting: Markdown notes in the meeting's language (headings too), no `<think>` text. Repeat with Ollama stopped and with a missing model: the meeting fails with the fix in the error, and Retry works after fixing.
 - With Wi-Fi off, notes are still written.
 - A long meeting (60+ minutes): all of it is summarized; past ~70 minutes the notes end with a line saying up to which time they cover.
+
+### Built-in model (Gemma 3 4B)
+- A fresh install (DMG, or `bash install.sh` with no saved provider) writes notes with the built-in model without any setup; no Claude, Codex or Ollama needed.
+- Regenerate notes for a synthetic Swedish, Danish and English meeting: Markdown notes in the meeting's language, headings too, action items as checkboxes.
+- A transcript of under 30 words gets a short note instead of invented notes.
+- **Stop** next to "Writing the notes" ends `llama-completion` at once; **Retry** writes the notes from the saved transcript.
+- A long meeting (60+ minutes) is summarized in parts and combined; memory stays around 3.5 GB while it writes.
+- With Wi-Fi off, notes are still written.
