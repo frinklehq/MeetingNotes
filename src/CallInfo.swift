@@ -7,7 +7,7 @@ enum CallInfo {
     static let chromium = ["com.google.Chrome", "com.google.Chrome.beta", "com.brave.Browser",
                            "com.microsoft.edgemac", "com.vivaldi.Vivaldi", "com.operasoftware.Opera"]
 
-    static let callSites = ["meet.google.com/", "teams.microsoft.com", "teams.live.com",
+    static let callSites = ["meet.google.com/", "teams.microsoft.com", "teams.cloud.microsoft", "teams.live.com",
                             "zoom.us/wc", "zoom.us/j/", "whereby.com/", "meet.jit.si/"]
 
     static func meetingName(for user: MicUser) async -> String? {
@@ -54,6 +54,12 @@ enum CallInfo {
     }
 
     /// "Meet – Weekly sync" -> "Weekly sync"; "Meet - abc-defg-hij" and other generic titles -> nil.
+    /// Titles that name the app or a view, not the meeting (Teams shows these before the call is joined).
+    static let generic: Set<String> = ["", "Meet", "Google Meet", "Microsoft Teams", "Teams", "Zoom", "Whereby", "Jitsi Meet",
+                                       "Calendar", "Chat", "Activity", "Meeting", "Meetings", "Call", "Calls",
+                                       "Join conversation", "Meeting compact view", "Microsoft Teams meeting",
+                                       "Teams meeting", "Pre-join", "Lobby"]
+
     static func cleanTitle(_ raw: String) -> String? {
         var t = raw.trimmingCharacters(in: .whitespaces)
         if let r = t.range(of: #"^\(\d+\)\s*"#, options: .regularExpression) { t.removeSubrange(r) }   // "(2) " unread badge
@@ -64,10 +70,12 @@ enum CallInfo {
         where t.hasSuffix(suffix) {
             t = String(t.dropLast(suffix.count))
         }
+        // New Teams titles are "<view> | <context> | Microsoft Teams", e.g. "Meeting | Weekly sync | Microsoft Teams"
+        // or "Chat | Anna Svensson | Microsoft Teams": keep the first part that isn't a view name.
+        let parts = t.components(separatedBy: " | ").map { $0.trimmingCharacters(in: .whitespaces) }
+        if parts.count > 1 { t = parts.first(where: { !generic.contains($0) }) ?? "" }
         t = t.trimmingCharacters(in: .whitespaces)
         if t.range(of: #"^[a-z]{3}-[a-z]{4}-[a-z]{3}$"#, options: .regularExpression) != nil { return nil }   // Meet code
-        let generic = ["", "Meet", "Google Meet", "Microsoft Teams", "Teams", "Zoom", "Whereby", "Jitsi Meet",
-                       "Calendar", "Chat", "Activity", "Meeting"]
         return generic.contains(t) ? nil : t
     }
 }
