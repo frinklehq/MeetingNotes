@@ -195,6 +195,11 @@ func testCallTitles() {
     expectEqual(CallInfo.cleanTitle("Planning | Microsoft Teams"), "Planning")
     expectEqual(CallInfo.cleanTitle("Microsoft Teams"), nil)
     expectEqual(CallInfo.cleanTitle("Zoom"), nil)
+    expectEqual(CallInfo.cleanTitle("Meeting | Weekly sync | Microsoft Teams"), "Weekly sync")
+    expectEqual(CallInfo.cleanTitle("Chat | Anna Svensson | Microsoft Teams"), "Anna Svensson")
+    expectEqual(CallInfo.cleanTitle("Calendar | Calendar | Microsoft Teams"), nil)
+    expectEqual(CallInfo.cleanTitle("Join conversation"), nil)
+    expectEqual(CallInfo.cleanTitle("(1) Meeting compact view | Microsoft Teams"), nil)
 }
 
 func testNotificationSummary() throws {

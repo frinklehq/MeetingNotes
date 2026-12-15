@@ -374,12 +374,20 @@ final class AppModel: ObservableObject {
                                         triggerKey: trigger?.key, lastSeen: now, lastAudio: now, micOnly: micOnly)
             reload()
             selection = folder.path
-            // Not looked up yet (e.g. auto-start): fill in the meeting name when it arrives.
-            if title == nil, callName == nil, let t = trigger, let n = await CallInfo.meetingName(for: t),
-               recording?.folder == folder {
-                Store.update(folder) { $0.title = n }
-                recording?.title = n
-                reload()
+            // No name yet: look again for a while. Teams opens the mic on its pre-join screen, whose tab title
+            // is generic; the meeting's name appears once the call is joined. Meet has it from the start.
+            if title == nil, callName == nil, let t = trigger {
+                for attempt in 0..<18 {   // now, then every 10 s for 3 minutes
+                    if attempt > 0 { try? await Task.sleep(for: .seconds(10)) }
+                    // Stop when the recording ended or the user renamed it.
+                    guard recording?.folder == folder, recording?.title == name else { break }
+                    if let n = await CallInfo.meetingName(for: t), recording?.folder == folder, recording?.title == name {
+                        Store.update(folder) { $0.title = n }
+                        recording?.title = n
+                        reload()
+                        break
+                    }
+                }
             }
         }
     }
